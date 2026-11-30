@@ -593,13 +593,14 @@
   var MIST_SET = '169659347623'; // «Подарочный набор 5 ароматов - 5 настроений», заведён в Tilda 19.11, в снимке каталога его пока нет
   var PROMOS = [
     { from: '2026-11-16', to: '2026-11-22', dates: '16–22 ноября', title: 'Хочешь волосы как у Рапунцель?', sale: 'до 50%', mark: 'Чёрная пятница: скидки до 50%', text: 'Пора обновить уход: филлер, серия Cloud of Love и серия для роста волос', page: 'rapunzel', img: 'assets/img/promo/rapunzel.webp', bg: 'linear-gradient(180deg, #cecdd4, #cfced5, #d0cfd6, #cccbd2, #c4c2cb)', bgm: '#cfced5' },
-    { from: '2026-11-22', to: '2026-11-30', dates: '22–30 ноября', title: 'Мамины руки заботились о тебе. Теперь твоя очередь', sale: 'до 50%', mark: 'Чёрная пятница: скидки до 50%', markSkip: [MIST_SET], text: 'на наборы, кремы и мисты: подари маме заботу о коже и волосах', page: 'mama', img: 'assets/img/promo/mama.webp', bg: 'linear-gradient(180deg, #f6f3f9, #f5f1f9, #f5f1f9, #f5f2f9, #f8f5fb)', bgm: '#eeeaf2' },
+    // noHero: слайд на главной убран 30.11 по просьбе клиента; плашка «Чёрная пятница» и страница #/mama остаются до конца акции
+    { noHero: true, from: '2026-11-22', to: '2026-11-30', dates: '22–30 ноября', title: 'Мамины руки заботились о тебе. Теперь твоя очередь', sale: 'до 50%', mark: 'Чёрная пятница: скидки до 50%', markSkip: [MIST_SET], text: 'на наборы, кремы и мисты: подари маме заботу о коже и волосах', page: 'mama', img: 'assets/img/promo/mama.webp', bg: 'linear-gradient(180deg, #f6f3f9, #f5f1f9, #f5f1f9, #f5f2f9, #f8f5fb)', bgm: '#eeeaf2' },
     { badge: 'Набор', title: 'Пять поводов услышать: «Как же вкусно ты пахнешь!»', text: 'Набор из пяти мистов: пять ароматов, чтобы выбирать настроение каждый день', page: 'pilulya', item: MIST_SET, img: 'assets/img/promo/misty.webp', bg: 'linear-gradient(180deg, #f9dce5, #fadbe5, #fadce7, #f3c8d4, #f2c9d4)', bgm: '#e9bcc9' }
   ];
   function isoDate(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function promoHero(withH1) {
     var today = isoDate(new Date());
-    var list = PROMOS.filter(function (a) { return !a.to || a.to >= today; });
+    var list = PROMOS.filter(function (a) { return !a.noHero && (!a.to || a.to >= today); });
     if (!list.length) return '';
     return '<section class="phero" aria-label="Акции">' +
       (withH1 ? '<h1 class="phero__h1">Косметика PILULYA, активы и рецепты для волос: акции LisinaShop</h1>' : '') +
