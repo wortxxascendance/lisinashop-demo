@@ -326,10 +326,13 @@
 
   /* ---------- Роутинг ---------- */
   var lastHashRel = '';
-  function route() {
+  // forcedHash — адрес, на который сайт только что перешёл сам: страница выбирается по нему, даже если браузер адрес не сменил.
+  // pinHash — наш адрес, который браузер стёр и вернуть не дал: пока строка пустая, открытой считается эта страница
+  var pinHash = '';
+  function route(forcedHash) {
     var rel;
     if (HASH) {
-      var h = location.hash;
+      var h = forcedHash != null ? forcedHash : (pinHash && (!location.hash || location.hash === '#') ? pinHash : location.hash);
       if (!h || h === '#' || h === '#/') lastHashRel = '';
       else if (h.indexOf('#/') === 0) lastHashRel = decodeURIComponent(h.slice(2));
       rel = lastHashRel; // чужие якоря Tilda (#order, #rec…) страницу не меняют
@@ -2058,8 +2061,8 @@
   }
   /* Окно товара открывается и закрывается без перерисовки страницы под ним */
   var productDepth = 0, navPushed = false;
-  function onRouteChange() {
-    var r = route();
+  function onRouteChange(forcedHash) {
+    var r = route(forcedHash);
     if (navPushed) productDepth = r.name === 'product' ? productDepth + 1 : 0;
     else productDepth = r.name === 'product' ? Math.max(0, productDepth - 1) : 0;
     navPushed = false;
@@ -2068,8 +2071,14 @@
     if (swap) safeRender(false, r); else transitionTo(r);
   }
   function closeProduct() {
-    if (productDepth > 0) { var n = productDepth; productDepth = 0; history.go(-n); return; }
+    // ownNavAt = 0: возврат на главную через history.go — наш, защита от стёртого адреса его не держит
     var url = urlFor(renderedRoute || { name: 'home' });
+    if (productDepth > 0) {
+      var n = productDepth; productDepth = 0; ownNavAt = 0; history.go(-n);
+      // если чужой скрипт добавил в историю лишний шаг и окно после «назад» осталось открытым — закрываем заменой адреса
+      if (HASH) setTimeout(function () { if (productOpen && route().name === 'product') setHash(url.charAt(0) === '#' ? url : '#/', true); }, 600);
+      return;
+    }
     if (HASH) { setHash(url.charAt(0) === '#' ? url : '#/', true); return; }
     histCall('replaceState', url);
     onRouteChange();
@@ -2091,23 +2100,30 @@
       dbg('адрес не сменился (' + location.href + '), через location');
       if (replace || pushed) location.replace(target); else location.hash = target.slice(1);
     }
-    handledHash = location.hash;
+    // страница открывается по адресу, который выбрали нажатием, а не по тому, что браузер оставил в строке
+    handledHash = sameHash(location.hash, target) ? location.hash : target;
+    pinHash = handledHash === target && !sameHash(location.hash, target) ? target : '';
     ownNavAt = Date.now();
     dbg((replace ? 'replace ' : 'push ') + target);
-    onRouteChange();
+    onRouteChange(target);
   }
   var ownNavAt = 0;
   function syncHash(e) {
     var h = location.hash;
     if (h === handledHash) return;
-    /* 27.11 на iPhone: после нажатия на баннер адрес #/… тут же стирался без событий назад/вперёд, и сайт уходил на главную.
-       Адрес сменился без hashchange/popstate (это не кнопка «назад») меньше чем через 2 с после нашего перехода и стал
-       пустым — значит, его стёр чужой скрипт: возвращаем наш адрес и страницу не меняем */
-    if (e.type === 'check' && (!h || h === '#') && handledHash.indexOf('#/') === 0 && Date.now() - ownNavAt < 2000) {
-      dbg('адрес стёрт без перехода (' + location.href + '), возвращаю ' + handledHash);
-      try { histCall('replaceState', location.pathname + location.search + handledHash); } catch (x) {}
-      if (location.hash === handledHash) return;
+    /* 27.11 и 02.12 на iPhone (Safari, частный доступ): после нажатия на баннер или «Подробнее» адрес #/… тут же стирался,
+       и сайт уходил на главную. 28.11 защищали только от стирания без событий, а 02.12 оно пришло с hashchange/popstate.
+       Адрес стал пустым меньше чем через 1,5 с после нашего перехода: так быстро «назад» не нажимают — это чужой скрипт.
+       Возвращаем наш адрес, страницу не меняем */
+    if ((!h || h === '#') && handledHash.indexOf('#/') === 0 && Date.now() - ownNavAt < 1500) {
+      dbg('адрес стёрт (' + e.type + ', ' + location.href + '), возвращаю ' + handledHash);
+      var ours = handledHash;
+      try { histCall('replaceState', location.pathname + location.search + ours); } catch (x) {}
+      handledHash = location.hash;
+      pinHash = sameHash(location.hash, ours) ? '' : ours; // браузер адрес не вернул — страница всё равно остаётся та же
+      return;
     }
+    if (!h || h === '#' || h.indexOf('#/') === 0) pinHash = '';
     // корзина Tilda сама ставит и стирает #tcart/#opencart через replaceState: пустой адрес после её якоря — не переход на главную
     if (e.type === 'check' && (!h || h === '#') && handledHash.indexOf('#/') !== 0) { handledHash = h; return; }
     handledHash = h;
@@ -2117,7 +2133,8 @@
   function navigate(url) {
     if (HASH) {
       var target = url.charAt(0) === '#' ? url : '#/' + url.replace(/^\/+/, '');
-      if (target === location.hash || (target === '#/' && !location.hash)) { if (!productOpen) scrollTop(); return; }
+      var cur = pinHash || location.hash;
+      if (target === cur || (target === '#/' && !cur)) { if (!productOpen) scrollTop(); return; }
       navPushed = true;
       setHash(target, false);
       return;
