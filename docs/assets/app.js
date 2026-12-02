@@ -581,7 +581,8 @@
 
   /* ---------- Главная: первый экран, дальше блоки в порядке старого сайта ---------- */
   function homeView() {
-    return promoHero(true) + setsSection() + kitSection() + promosSection(true) + noveltySection() + tilesSection() + shipBanner(true) +
+    // порядок с 01.12.2026 (просьба Захара): баннеры → акции проф → стартовый набор проф → всё остальное
+    return promoHero(true) + promosSection(true) + kitSection() + setsSection() + noveltySection() + tilesSection() + shipBanner(true) +
       quizSection() + collabSection() + reviewsSection() + reviewFormSection();
   }
 
@@ -592,6 +593,8 @@
      item — слайд ведёт в карточку этого товара, а не в раздел page. markSkip — товары страницы акции без плашки mark */
   var MIST_SET = '169659347623'; // «Подарочный набор 5 ароматов - 5 настроений», заведён в Tilda 19.11, в снимке каталога его пока нет
   var PROMOS = [
+    // декабрьская акция 01.12.2026: промокод заведён в Tilda, скидка считается в корзине Tilda
+    { from: '2026-12-01', to: '2026-12-31', dates: 'декабрь', title: 'На твоём счету уже лежит 600 ₽', sale: '600 ₽', saleLabel: 'Промокод PILULYA2026', text: 'Собирай любимый уход PILULYA от 4 990 ₽ и вводи промокод при оформлении: 600 ₽ из корзины оплатим мы. Доставка Яндексом тоже за наш счёт', page: 'pilulya', img: 'assets/img/promo/promo600.webp', bg: 'linear-gradient(180deg, #bdcff5, #d2d4e3, #cacbdd, #c3c6d7, #c9cee2)', bgm: '#c8cadd' },
     { from: '2026-11-16', to: '2026-11-22', dates: '16–22 ноября', title: 'Хочешь волосы как у Рапунцель?', sale: 'до 50%', mark: 'Чёрная пятница: скидки до 50%', text: 'Пора обновить уход: филлер, серия Cloud of Love и серия для роста волос', page: 'rapunzel', img: 'assets/img/promo/rapunzel.webp', bg: 'linear-gradient(180deg, #cecdd4, #cfced5, #d0cfd6, #cccbd2, #c4c2cb)', bgm: '#cfced5' },
     // noHero: слайд на главной убран 30.11 по просьбе клиента; плашка «Чёрная пятница» и страница #/mama остаются до конца акции
     { noHero: true, from: '2026-11-22', to: '2026-11-30', dates: '22–30 ноября', title: 'Мамины руки заботились о тебе. Теперь твоя очередь', sale: 'до 50%', mark: 'Чёрная пятница: скидки до 50%', markSkip: [MIST_SET], text: 'на наборы, кремы и мисты: подари маме заботу о коже и волосах', page: 'mama', img: 'assets/img/promo/mama.webp', bg: 'linear-gradient(180deg, #f6f3f9, #f5f1f9, #f5f1f9, #f5f2f9, #f8f5fb)', bgm: '#eeeaf2' },
