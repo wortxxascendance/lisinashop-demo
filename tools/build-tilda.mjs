@@ -55,6 +55,7 @@ async function main() {
     `${PUB}assets/app.js?v=${await ver('assets/app.js')}`
   ];
 
+  const delivery = `${PUB}assets/tilda-delivery.js?v=${await ver('assets/tilda-delivery.js')}`;
   const loader = `/* LisinaShop: пробная версия нового дизайна внутри страницы Tilda. Создан tools/build-tilda.mjs */
 (function () {
   'use strict';
@@ -79,6 +80,10 @@ async function main() {
   fonts.href = 'https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Oranienbaum&display=swap';
   d.head.appendChild(fonts);
 
+  // доплата к доставке СДЭК/Почтой за набор фольги (assets/tilda-delivery.js): нужна сразу, до открытия корзины
+  var dl = d.createElement('script');
+  dl.src = ${JSON.stringify(delivery)};
+  d.head.appendChild(dl);
   var SCRIPTS = ${JSON.stringify(scripts)};
   function loadScripts(i) {
     if (i >= SCRIPTS.length) return;
