@@ -22,9 +22,9 @@
   fonts.href = 'https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Oranienbaum&display=swap';
   d.head.appendChild(fonts);
 
-  // доплата к доставке СДЭК/Почтой за набор фольги (assets/tilda-delivery.js): нужна сразу, до открытия корзины
+  // правила корзины Tilda (assets/tilda-delivery.js): доставка заказов с фольгой, минимум для промокода; нужны сразу, до открытия корзины
   var dl = d.createElement('script');
-  dl.src = "https://wortxxascendance.github.io/lisinashop-demo/assets/tilda-delivery.js?v=789640be";
+  dl.src = "https://wortxxascendance.github.io/lisinashop-demo/assets/tilda-delivery.js?v=0a18697d";
   d.head.appendChild(dl);
   var SCRIPTS = ["https://wortxxascendance.github.io/lisinashop-demo/data/products.js?v=dc61851f","https://wortxxascendance.github.io/lisinashop-demo/data/pages.js?v=b6381fee","https://wortxxascendance.github.io/lisinashop-demo/assets/app.js?v=b5d5141e"];
   function loadScripts(i) {
